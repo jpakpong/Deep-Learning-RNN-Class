@@ -1,5 +1,5 @@
 import { ArrowRight, RotateCcw } from 'lucide-react';
-import React from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { CHAPTERS, COURSE_METADATA, SLIDES } from '../data/curriculum';
 import { CourseProgress } from '../types/curriculum';
 
@@ -8,6 +8,8 @@ interface DashboardViewProps {
   onStartOrContinue: (pageId: number) => void;
   onResetProgress: () => void;
 }
+
+const DASHBOARD_16_9 = { width: 1280, height: 720 };
 
 export const DashboardView: React.FC<DashboardViewProps> = ({
   progress,
@@ -18,16 +20,76 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const hasStarted = completedCount > 0 || progress.currentPageId > 1;
   const nextPageId = progress.currentPageId;
 
-  return (
-    <div className="mx-auto flex max-w-[1360px] flex-col justify-between px-5 pt-3 pb-6 space-y-6">
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const [stageSize, setStageSize] = useState<{ width: number; height: number }>({
+    width: 0,
+    height: 0,
+  });
+
+  useLayoutEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+
+    const updateSize = () => {
+      setStageSize({
+        width: el.clientWidth,
+        height: el.clientHeight,
+      });
+    };
+
+    updateSize();
+    const rafId = window.requestAnimationFrame(updateSize);
+
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(updateSize);
+      observer.observe(el);
+    }
+
+    window.addEventListener('resize', updateSize);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      if (observer) observer.disconnect();
+      window.removeEventListener('resize', updateSize);
+    };
+  }, []);
+
+  const isScaled16x9 = stageSize.width >= 480 && stageSize.height > 0;
+  let scale = 1;
+  if (isScaled16x9) {
+    const availW = Math.max(240, stageSize.width - 24);
+    const availH = Math.max(180, stageSize.height - 20);
+    scale = Math.min(availW / DASHBOARD_16_9.width, availH / DASHBOARD_16_9.height);
+  }
+
+  const renderDashboardContent = (fixedDesktop: boolean) => (
+    <div
+      className={
+        fixedDesktop
+          ? 'flex h-full w-full flex-col justify-between px-6 pt-3 pb-5 gap-5'
+          : 'mx-auto flex w-full max-w-[1280px] flex-col justify-between px-4 pt-3 pb-6 space-y-5'
+      }
+    >
       {/* Hero Overview Section */}
-      <section className="grid grid-cols-1 gap-6 rounded-xl border border-slate-200 bg-white p-6 lg:grid-cols-12 lg:items-stretch">
-        <div className="flex flex-col justify-between space-y-5 lg:col-span-7">
+      <section
+        className={`grid gap-6 rounded-xl border border-slate-200 bg-white p-6 shrink-0 ${
+          fixedDesktop ? 'grid-cols-12 items-stretch' : 'grid-cols-1 lg:grid-cols-12 lg:items-stretch'
+        }`}
+      >
+        <div
+          className={`flex flex-col justify-between space-y-5 ${
+            fixedDesktop ? 'col-span-7' : 'lg:col-span-7'
+          }`}
+        >
           <div className="space-y-2">
-            <h1 className="text-2xl font-bold leading-tight tracking-tight text-slate-900 sm:text-3xl">
+            <h1
+              className={`font-bold leading-tight tracking-tight text-slate-900 ${
+                fixedDesktop ? 'text-[36px]' : 'text-2xl sm:text-3xl'
+              }`}
+            >
               {COURSE_METADATA.title}
             </h1>
-            <p className="text-base font-medium text-slate-700">
+            <p className="text-lg font-medium text-slate-700">
               Pakpong Jantapremjit, PhD
             </p>
           </div>
@@ -44,8 +106,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         </div>
 
-        {/* Core Learning Objectives Panel */}
-        <div className="flex flex-col justify-between rounded-lg border border-slate-200 bg-slate-50/70 p-4 lg:col-span-5">
+        {/* Learning Objectives Panel */}
+        <div
+          className={`flex flex-col justify-between rounded-lg border border-slate-200 bg-slate-50/70 p-4 ${
+            fixedDesktop ? 'col-span-5' : 'lg:col-span-5'
+          }`}
+        >
           <div>
             <h2 className="mb-2 text-xs font-semibold text-slate-800">
               Learning Objectives
@@ -77,9 +143,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       </section>
 
-      {/* Mini 8-Chapter Curriculum Blocks (fit cleanly in 16:9) */}
-      <section>
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Mini 8-Chapter Blocks (fill remainder of 16:9 frame evenly) */}
+      <section className={fixedDesktop ? 'flex-1 min-h-0 flex flex-col' : ''}>
+        <div
+          className={
+            fixedDesktop
+              ? 'grid flex-1 min-h-0 grid-cols-4 grid-rows-2 gap-4'
+              : 'grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4'
+          }
+        >
           {CHAPTERS.map((chapter) => {
             const slides = SLIDES.filter((s) => s.chapterId === chapter.id);
             const firstPage = slides[0]?.id ?? 1;
@@ -98,12 +170,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <h3 className="mt-1 text-sm font-bold leading-snug text-slate-900 group-hover:text-blue-700">
                     {chapter.title}
                   </h3>
-                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600">
+                  <p className="mt-1.5 line-clamp-3 text-xs leading-relaxed text-slate-600">
                     {chapter.description}
                   </p>
                 </div>
 
-                <div className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-blue-700">
+                <div className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-blue-700">
                   <span>Open Chapter</span>
                   <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                 </div>
@@ -112,6 +184,41 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           })}
         </div>
       </section>
+    </div>
+  );
+
+  return (
+    <div
+      ref={stageRef}
+      className={
+        isScaled16x9
+          ? 'flex flex-1 min-h-0 items-center justify-center overflow-hidden bg-slate-100/70 p-2.5'
+          : 'flex-1 overflow-y-auto bg-slate-50'
+      }
+    >
+      {isScaled16x9 ? (
+        <div
+          className="relative shrink-0"
+          style={{
+            width: DASHBOARD_16_9.width * scale,
+            height: DASHBOARD_16_9.height * scale,
+          }}
+        >
+          <div
+            style={{
+              width: DASHBOARD_16_9.width,
+              height: DASHBOARD_16_9.height,
+              transform: `scale(${scale})`,
+              transformOrigin: 'top left',
+            }}
+            className="rounded-xl border border-slate-200 bg-slate-50 shadow-sm overflow-hidden"
+          >
+            {renderDashboardContent(true)}
+          </div>
+        </div>
+      ) : (
+        renderDashboardContent(false)
+      )}
     </div>
   );
 };

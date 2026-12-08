@@ -162,14 +162,12 @@ export default function App() {
       className={`flex flex-col bg-slate-50 text-slate-900 ${
         isFullscreen
           ? 'fixed inset-0 z-50 h-screen w-screen overflow-hidden'
-          : view === 'slide'
-          ? 'h-screen w-screen overflow-hidden'
-          : 'min-h-screen'
+          : 'min-h-screen min-[480px]:h-screen min-[480px]:w-screen min-[480px]:overflow-hidden'
       }`}
     >
       {/* Main Content */}
       {view === 'dashboard' ? (
-        <main className="flex-1">
+        <main className="flex flex-1 min-h-0 flex-col overflow-hidden">
           <DashboardView
             progress={progress}
             onStartOrContinue={goToPage}
