@@ -167,31 +167,6 @@ export default function App() {
           : 'min-h-screen'
       }`}
     >
-      {/* Top Bar shown only on Course Dashboard */}
-      {view === 'dashboard' && (
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-8 border-b border-slate-200 bg-white px-4 py-3 sm:px-6">
-          {/* Brand Wordmark */}
-          <button
-            type="button"
-            onClick={() => setView('dashboard')}
-            className="text-base font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            Recurrent Neural Networks
-          </button>
-
-          {/* Primary Action */}
-          <div className="flex items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => goToPage(progress.currentPageId)}
-              className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-slate-800 whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              Resume Page {progress.currentPageId}
-            </button>
-          </div>
-        </header>
-      )}
-
       {/* Main Content */}
       {view === 'dashboard' ? (
         <main className="flex-1">
