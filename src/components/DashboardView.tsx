@@ -59,7 +59,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   if (isScaled16x9) {
     const availW = Math.max(240, stageSize.width - 24);
     const availH = Math.max(180, stageSize.height - 20);
-    scale = Math.min(availW / DASHBOARD_16_9.width, availH / DASHBOARD_16_9.height);
+    scale =
+      Math.min(availW / DASHBOARD_16_9.width, availH / DASHBOARD_16_9.height) * 0.85;
   }
 
   const renderDashboardContent = (fixedDesktop: boolean) => (
@@ -74,8 +75,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       <section
         className={`grid gap-7 border-b border-slate-200 bg-white shrink-0 ${
           fixedDesktop
-            ? 'grid-cols-12 items-stretch p-7'
-            : 'grid-cols-1 p-5 lg:grid-cols-12 lg:items-stretch'
+            ? 'grid-cols-12 items-stretch px-7 pt-2 pb-5'
+            : 'grid-cols-1 px-5 pt-1.5 pb-4 lg:grid-cols-12 lg:items-stretch'
         }`}
       >
         <div
@@ -204,8 +205,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       ref={stageRef}
       className={
         isScaled16x9
-          ? 'flex flex-1 min-h-0 items-center justify-center overflow-hidden bg-slate-100/70 p-2.5'
-          : 'flex-1 overflow-y-auto bg-slate-100/70 p-3 sm:p-5'
+          ? 'flex flex-1 min-h-0 items-start justify-center overflow-hidden bg-slate-100/70 px-2.5 pt-2 pb-2.5'
+          : 'flex-1 overflow-y-auto bg-slate-100/70 px-3 pt-1 pb-4 sm:px-5 sm:pt-1.5 sm:pb-5'
       }
     >
       {isScaled16x9 ? (
