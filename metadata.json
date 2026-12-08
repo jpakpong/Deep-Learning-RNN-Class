@@ -1,0 +1,6 @@
+{
+  "name": "Recurrent Neural Networks — Interactive Digital Textbook",
+  "description": "Mathematical foundations, architectures, BPTT, LSTM/GRU gating, attention, and sequence learning across 48 interactive academic slides and 8 functional labs.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
