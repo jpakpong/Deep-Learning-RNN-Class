@@ -9,7 +9,7 @@ interface DashboardViewProps {
   onResetProgress: () => void;
 }
 
-const DASHBOARD_16_9 = { width: 1280, height: 720 };
+const DASHBOARD_16_9 = { width: 1600, height: 900 };
 
 export const DashboardView: React.FC<DashboardViewProps> = ({
   progress,
@@ -66,14 +66,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     <div
       className={
         fixedDesktop
-          ? 'flex h-full w-full flex-col justify-between px-6 pt-3 pb-5 gap-5'
-          : 'mx-auto flex w-full max-w-[1280px] flex-col justify-between px-4 pt-3 pb-6 space-y-5'
+          ? 'flex h-full w-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm'
+          : 'mx-auto flex w-full max-w-[1440px] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm'
       }
     >
-      {/* Hero Overview Section */}
+      {/* Top Part (White Background + Full-Width Divider Line) */}
       <section
-        className={`grid gap-6 rounded-xl border border-slate-200 bg-white p-6 shrink-0 ${
-          fixedDesktop ? 'grid-cols-12 items-stretch' : 'grid-cols-1 lg:grid-cols-12 lg:items-stretch'
+        className={`grid gap-7 border-b border-slate-200 bg-white shrink-0 ${
+          fixedDesktop
+            ? 'grid-cols-12 items-stretch p-7'
+            : 'grid-cols-1 p-5 lg:grid-cols-12 lg:items-stretch'
         }`}
       >
         <div
@@ -81,15 +83,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             fixedDesktop ? 'col-span-7' : 'lg:col-span-7'
           }`}
         >
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             <h1
               className={`font-bold leading-tight tracking-tight text-slate-900 ${
-                fixedDesktop ? 'text-[36px]' : 'text-2xl sm:text-3xl'
+                fixedDesktop ? 'text-[44px]' : 'text-3xl sm:text-4xl'
               }`}
             >
               {COURSE_METADATA.title}
             </h1>
-            <p className="text-lg font-medium text-slate-700">
+            <p
+              className={`font-medium text-slate-700 ${
+                fixedDesktop ? 'text-[22px]' : 'text-base sm:text-lg'
+              }`}
+            >
               Pakpong Jantapremjit, PhD
             </p>
           </div>
@@ -98,7 +104,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <button
               type="button"
               onClick={() => onStartOrContinue(nextPageId)}
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-blue-700 cursor-pointer whitespace-nowrap"
             >
               <span>{hasStarted ? `Continue at Page ${nextPageId}` : 'Start Chapter 1'}</span>
               <ArrowRight className="h-4 w-4" />
@@ -106,20 +112,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         </div>
 
-        {/* Learning Objectives Panel */}
+        {/* Learning Objectives */}
         <div
-          className={`flex flex-col justify-between rounded-lg border border-slate-200 bg-slate-50/70 p-4 ${
+          className={`flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/80 p-5 ${
             fixedDesktop ? 'col-span-5' : 'lg:col-span-5'
           }`}
         >
           <div>
-            <h2 className="mb-2 text-xs font-semibold text-slate-800">
+            <h2 className="mb-3 text-[15px] font-semibold text-slate-900">
               Learning Objectives
             </h2>
-            <ul className="space-y-1.5 text-xs leading-snug text-slate-600">
+            <ul className="space-y-2 text-[15px] leading-snug text-slate-700">
               {COURSE_METADATA.objectives.map((obj, idx) => (
-                <li key={idx} className="flex items-start gap-2">
-                  <span className="font-mono text-[11px] font-semibold text-blue-700 tabular-nums">
+                <li key={idx} className="flex items-start gap-2.5">
+                  <span className="font-mono text-[13px] font-semibold text-blue-700 tabular-nums mt-0.5">
                     0{idx + 1}.
                   </span>
                   <span>{obj}</span>
@@ -129,13 +135,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
 
           {hasStarted && (
-            <div className="mt-2.5 flex items-center justify-end border-t border-slate-200 pt-2 text-xs text-slate-500">
+            <div className="mt-3 flex items-center justify-end border-t border-slate-200 pt-2.5 text-[13px] text-slate-500">
               <button
                 type="button"
                 onClick={onResetProgress}
-                className="inline-flex items-center gap-1 text-slate-500 hover:text-rose-700 cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-slate-500 hover:text-rose-700 cursor-pointer"
               >
-                <RotateCcw className="h-3 w-3" />
+                <RotateCcw className="h-3.5 w-3.5" />
                 <span>Reset</span>
               </button>
             </div>
@@ -143,13 +149,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       </section>
 
-      {/* Mini 8-Chapter Blocks (fill remainder of 16:9 frame evenly) */}
-      <section className={fixedDesktop ? 'flex-1 min-h-0 flex flex-col' : ''}>
+      {/* Bottom Part (Light Grey Background + 8 Chapter Blocks) */}
+      <section
+        className={
+          fixedDesktop
+            ? 'flex flex-1 min-h-0 flex-col bg-slate-100/75 p-7'
+            : 'bg-slate-100/75 p-5'
+        }
+      >
         <div
           className={
             fixedDesktop
               ? 'grid flex-1 min-h-0 grid-cols-4 grid-rows-2 gap-4'
-              : 'grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4'
+              : 'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4'
           }
         >
           {CHAPTERS.map((chapter) => {
@@ -161,23 +173,23 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 key={chapter.id}
                 type="button"
                 onClick={() => onStartOrContinue(firstPage)}
-                className="group flex flex-col justify-between rounded-lg border border-slate-200 bg-white p-4 text-left transition-colors hover:border-blue-400 hover:bg-blue-50/20 cursor-pointer"
+                className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 text-left transition-all hover:border-blue-400 hover:bg-blue-50/30 cursor-pointer"
               >
                 <div>
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-blue-700">
+                  <span className="text-[13px] font-semibold uppercase tracking-wider text-blue-700">
                     Chapter {chapter.number}
                   </span>
-                  <h3 className="mt-1 text-sm font-bold leading-snug text-slate-900 group-hover:text-blue-700">
+                  <h3 className="mt-1.5 text-[18px] font-bold leading-snug text-slate-900 group-hover:text-blue-700">
                     {chapter.title}
                   </h3>
-                  <p className="mt-1.5 line-clamp-3 text-xs leading-relaxed text-slate-600">
+                  <p className="mt-2 line-clamp-3 text-[14px] leading-relaxed text-slate-600">
                     {chapter.description}
                   </p>
                 </div>
 
-                <div className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-blue-700">
+                <div className="mt-3 inline-flex items-center gap-1.5 text-[14px] font-semibold text-blue-700">
                   <span>Open Chapter</span>
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                 </div>
               </button>
             );
@@ -193,7 +205,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       className={
         isScaled16x9
           ? 'flex flex-1 min-h-0 items-center justify-center overflow-hidden bg-slate-100/70 p-2.5'
-          : 'flex-1 overflow-y-auto bg-slate-50'
+          : 'flex-1 overflow-y-auto bg-slate-100/70 p-3 sm:p-5'
       }
     >
       {isScaled16x9 ? (
@@ -211,7 +223,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               transform: `scale(${scale})`,
               transformOrigin: 'top left',
             }}
-            className="rounded-xl border border-slate-200 bg-slate-50 shadow-sm overflow-hidden"
           >
             {renderDashboardContent(true)}
           </div>
