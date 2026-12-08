@@ -19,7 +19,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const nextPageId = progress.currentPageId;
 
   return (
-    <div className="mx-auto flex max-w-[1360px] flex-col justify-between px-5 py-6 space-y-6">
+    <div className="mx-auto flex max-w-[1360px] flex-col justify-between px-5 pt-3 pb-6 space-y-6">
       {/* Hero Overview Section */}
       <section className="grid grid-cols-1 gap-6 rounded-xl border border-slate-200 bg-white p-6 lg:grid-cols-12 lg:items-stretch">
         <div className="flex flex-col justify-between space-y-5 lg:col-span-7">
