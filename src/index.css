@@ -49,6 +49,11 @@
   }
 }
 
+.print-slide-scaler {
+  width: 1600px;
+  height: 900px;
+}
+
 @page {
   size: 16in 9in;
   margin: 0;
@@ -65,13 +70,33 @@
     padding: 0 !important;
     overflow: visible !important;
     background: #ffffff !important;
+    display: block !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
 
+  [data-interactive-root='true'] {
+    display: none !important;
+  }
+
+  #print-deck-root {
+    position: static !important;
+    left: auto !important;
+    top: auto !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    display: block !important;
+    width: 16in !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
   .print-slide-page {
     width: 16in;
-    height: 9in;
+    height: 8.98in;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     overflow: hidden;
     break-inside: avoid;
     page-break-inside: avoid;
@@ -83,10 +108,17 @@
     page-break-after: always;
   }
 
+  .print-slide-frame {
+    width: 1532.8px;
+    height: 862.2px;
+    position: relative;
+    overflow: hidden;
+  }
+
   .print-slide-scaler {
     width: 1600px;
     height: 900px;
-    transform: scale(0.96);
+    transform: scale(0.958);
     transform-origin: top left;
   }
 }

@@ -192,6 +192,7 @@ export default function App() {
     <>
       <div
         ref={rootRef}
+        data-interactive-root="true"
         className={`flex flex-col bg-slate-50 text-slate-900 print:hidden ${
           isFullscreen
             ? 'fixed inset-0 z-50 h-screen w-screen overflow-hidden'

@@ -11,6 +11,64 @@ interface DashboardViewProps {
   onExportPdf: () => void;
 }
 
+export const DashboardPrintPage: React.FC = () => (
+  <div className="flex h-full w-full flex-col overflow-hidden bg-white">
+    {/* Top Part (White Background + Full-Width Divider Line) */}
+    <section className="grid grid-cols-12 items-stretch gap-7 border-b border-slate-200 bg-white px-7 pt-5 pb-6 shrink-0">
+      <div className="col-span-7 flex flex-col justify-center space-y-2.5">
+        <h1 className="text-[46px] font-bold leading-tight tracking-tight text-slate-900">
+          {COURSE_METADATA.title}
+        </h1>
+        <p className="text-[22px] font-medium text-slate-700">
+          Pakpong Jantapremjit, PhD
+        </p>
+      </div>
+
+      <div className="col-span-5 flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/80 p-5">
+        <div>
+          <h2 className="mb-3 text-[15px] font-semibold text-slate-900">
+            Learning Objectives
+          </h2>
+          <ul className="space-y-2 text-[15px] leading-snug text-slate-700">
+            {COURSE_METADATA.objectives.map((obj, idx) => (
+              <li key={idx} className="flex items-start gap-2.5">
+                <span className="mt-0.5 font-mono text-[13px] font-semibold text-blue-700 tabular-nums">
+                  0{idx + 1}.
+                </span>
+                <span>{obj}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    {/* Bottom Part (Light Grey Background + 8 Chapter Blocks) */}
+    <section className="flex flex-1 min-h-0 flex-col bg-slate-100/75 p-7">
+      <div className="grid flex-1 min-h-0 grid-cols-4 grid-rows-2 gap-4">
+        {CHAPTERS.map((chapter) => (
+          <div
+            key={chapter.id}
+            className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 text-left"
+          >
+            <div>
+              <span className="text-[13px] font-semibold uppercase tracking-wider text-blue-700">
+                Chapter {chapter.number}
+              </span>
+              <h3 className="mt-1.5 text-[18px] font-bold leading-snug text-slate-900">
+                {chapter.title}
+              </h3>
+              <p className="mt-2 text-[14px] leading-relaxed text-slate-600">
+                {chapter.description}
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+);
+
 const DASHBOARD_16_9 = { width: 1600, height: 900 };
 
 export const DashboardView: React.FC<DashboardViewProps> = ({
