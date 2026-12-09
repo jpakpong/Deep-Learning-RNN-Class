@@ -48,3 +48,45 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+@page {
+  size: 16in 9in;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body,
+  #root {
+    width: 16in !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .print-slide-page {
+    width: 16in;
+    height: 9in;
+    overflow: hidden;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    background: #ffffff;
+  }
+
+  .print-slide-break {
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .print-slide-scaler {
+    width: 1600px;
+    height: 900px;
+    transform: scale(0.96);
+    transform-origin: top left;
+  }
+}

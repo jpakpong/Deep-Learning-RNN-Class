@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ChapterSidebar } from './components/ChapterSidebar';
 import { DashboardView } from './components/DashboardView';
+import { PrintDeck } from './components/PrintDeck';
 import { SlideOverviewModal } from './components/SlideOverviewModal';
 import { SlideViewer } from './components/SlideViewer';
 import { SLIDES, getSlideById } from './data/curriculum';
@@ -16,6 +17,7 @@ export default function App() {
   const [isOverviewOpen, setIsOverviewOpen] = useState(false);
   const [aspectRatio, setAspectRatio] = useState<SlideAspectRatio>('16:9');
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
 
   const rootRef = useRef<HTMLDivElement | null>(null);
   const sidebarBeforeFsRef = useRef<boolean>(true);
@@ -108,6 +110,36 @@ export default function App() {
     setView('dashboard');
   }, [isFullscreen, applyFullscreenUi]);
 
+  const handleExportPdf = useCallback(() => {
+    setIsExportingPdf(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isExportingPdf) return;
+
+    const cleanup = () => {
+      setIsExportingPdf(false);
+    };
+
+    window.addEventListener('afterprint', cleanup);
+    const timerId = window.setTimeout(() => {
+      window.requestAnimationFrame(() => {
+        try {
+          window.print();
+        } finally {
+          // Browsers that block or defer afterprint clean up via afterprint or fallback timer
+        }
+      });
+    }, 650);
+    const fallbackId = window.setTimeout(cleanup, 60000);
+
+    return () => {
+      window.removeEventListener('afterprint', cleanup);
+      window.clearTimeout(timerId);
+      window.clearTimeout(fallbackId);
+    };
+  }, [isExportingPdf]);
+
   // Keyboard navigation when viewing slides
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -157,67 +189,75 @@ export default function App() {
   ]);
 
   return (
-    <div
-      ref={rootRef}
-      className={`flex flex-col bg-slate-50 text-slate-900 ${
-        isFullscreen
-          ? 'fixed inset-0 z-50 h-screen w-screen overflow-hidden'
-          : 'min-h-screen min-[480px]:h-screen min-[480px]:w-screen min-[480px]:overflow-hidden'
-      }`}
-    >
-      {/* Main Content */}
-      {view === 'dashboard' ? (
-        <main className="flex flex-1 min-h-0 flex-col overflow-hidden">
-          <DashboardView
-            progress={progress}
-            onStartOrContinue={goToPage}
-            onResetProgress={handleResetProgress}
-          />
-        </main>
-      ) : (
-        <main className="flex flex-1 min-h-0 overflow-hidden">
-          <ChapterSidebar
-            isOpen={isSidebarOpen}
-            currentPageId={currentSlide.id}
-            completedIds={progress.completedIds}
-            bookmarkedIds={progress.bookmarkedIds}
-            onSelectPage={goToPage}
-            onCloseMobile={() => {
-              if (window.innerWidth < 1024) setIsSidebarOpen(false);
-            }}
-          />
+    <>
+      <div
+        ref={rootRef}
+        className={`flex flex-col bg-slate-50 text-slate-900 print:hidden ${
+          isFullscreen
+            ? 'fixed inset-0 z-50 h-screen w-screen overflow-hidden'
+            : 'min-h-screen min-[480px]:h-screen min-[480px]:w-screen min-[480px]:overflow-hidden'
+        }`}
+      >
+        {/* Main Content */}
+        {view === 'dashboard' ? (
+          <main className="flex flex-1 min-h-0 flex-col overflow-hidden">
+            <DashboardView
+              progress={progress}
+              isExportingPdf={isExportingPdf}
+              onStartOrContinue={goToPage}
+              onResetProgress={handleResetProgress}
+              onExportPdf={handleExportPdf}
+            />
+          </main>
+        ) : (
+          <main className="flex flex-1 min-h-0 overflow-hidden">
+            <ChapterSidebar
+              isOpen={isSidebarOpen}
+              currentPageId={currentSlide.id}
+              completedIds={progress.completedIds}
+              bookmarkedIds={progress.bookmarkedIds}
+              onSelectPage={goToPage}
+              onCloseMobile={() => {
+                if (window.innerWidth < 1024) setIsSidebarOpen(false);
+              }}
+            />
 
-          <SlideViewer
-            slide={currentSlide}
-            totalSlides={SLIDES.length}
-            isSidebarOpen={isSidebarOpen}
-            quizSelection={progress.quizResults[currentSlide.id]}
-            aspectRatio={aspectRatio}
-            isFullscreen={isFullscreen}
-            onToggleSidebar={() => setIsSidebarOpen((o) => !o)}
-            onPrev={() => {
-              if (currentSlide.id > 1) goToPage(currentSlide.id - 1);
-            }}
-            onNext={() => {
-              if (currentSlide.id < SLIDES.length) goToPage(currentSlide.id + 1);
-            }}
-            onSelectQuiz={selectQuiz}
-            onChangeAspectRatio={setAspectRatio}
-            onToggleFullscreen={toggleFullscreen}
-            onGoToDashboard={goToDashboard}
-          />
-        </main>
+            <SlideViewer
+              slide={currentSlide}
+              totalSlides={SLIDES.length}
+              isSidebarOpen={isSidebarOpen}
+              quizSelection={progress.quizResults[currentSlide.id]}
+              aspectRatio={aspectRatio}
+              isFullscreen={isFullscreen}
+              onToggleSidebar={() => setIsSidebarOpen((o) => !o)}
+              onPrev={() => {
+                if (currentSlide.id > 1) goToPage(currentSlide.id - 1);
+              }}
+              onNext={() => {
+                if (currentSlide.id < SLIDES.length) goToPage(currentSlide.id + 1);
+              }}
+              onSelectQuiz={selectQuiz}
+              onChangeAspectRatio={setAspectRatio}
+              onToggleFullscreen={toggleFullscreen}
+              onGoToDashboard={goToDashboard}
+            />
+          </main>
+        )}
+
+        {/* Modals */}
+        <SlideOverviewModal
+          isOpen={isOverviewOpen}
+          currentPageId={currentSlide.id}
+          completedIds={progress.completedIds}
+          bookmarkedIds={progress.bookmarkedIds}
+          onSelectPage={goToPage}
+          onClose={() => setIsOverviewOpen(false)}
+        />
+      </div>
+
+      {isExportingPdf && (
+        <PrintDeck slides={SLIDES} quizResults={progress.quizResults} />
       )}
-
-      {/* Modals */}
-      <SlideOverviewModal
-        isOpen={isOverviewOpen}
-        currentPageId={currentSlide.id}
-        completedIds={progress.completedIds}
-        bookmarkedIds={progress.bookmarkedIds}
-        onSelectPage={goToPage}
-        onClose={() => setIsOverviewOpen(false)}
-      />
-    </div>
+    </>
   );
 }

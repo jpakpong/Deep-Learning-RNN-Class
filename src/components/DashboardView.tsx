@@ -1,20 +1,24 @@
-import { ArrowRight, RotateCcw } from 'lucide-react';
+import { ArrowRight, FileDown, RotateCcw } from 'lucide-react';
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { CHAPTERS, COURSE_METADATA, SLIDES } from '../data/curriculum';
 import { CourseProgress } from '../types/curriculum';
 
 interface DashboardViewProps {
   progress: CourseProgress;
+  isExportingPdf?: boolean;
   onStartOrContinue: (pageId: number) => void;
   onResetProgress: () => void;
+  onExportPdf: () => void;
 }
 
 const DASHBOARD_16_9 = { width: 1600, height: 900 };
 
 export const DashboardView: React.FC<DashboardViewProps> = ({
   progress,
+  isExportingPdf = false,
   onStartOrContinue,
   onResetProgress,
+  onExportPdf,
 }) => {
   const completedCount = progress.completedIds.length;
   const hasStarted = completedCount > 0 || progress.currentPageId > 1;
@@ -150,11 +154,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       </section>
 
-      {/* Bottom Part (Light Grey Background + 8 Chapter Blocks) */}
+      {/* Bottom Part (Light Grey Background + 8 Chapter Blocks + Export PDF) */}
       <section
         className={
           fixedDesktop
-            ? 'flex flex-1 min-h-0 flex-col bg-slate-100/75 p-7'
+            ? 'flex flex-1 min-h-0 flex-col justify-between bg-slate-100/75 px-7 pt-6 pb-5'
             : 'bg-slate-100/75 p-5'
         }
       >
@@ -195,6 +199,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </button>
             );
           })}
+        </div>
+
+        <div className="mt-4 flex items-center justify-end shrink-0">
+          <button
+            type="button"
+            onClick={onExportPdf}
+            disabled={isExportingPdf}
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-[14px] font-semibold text-slate-800 shadow-xs transition-colors hover:border-blue-400 hover:text-blue-700 disabled:opacity-60 cursor-pointer whitespace-nowrap"
+          >
+            <FileDown className="h-4 w-4 text-blue-600" />
+            <span>{isExportingPdf ? 'Preparing 16:9 PDF…' : 'Export PDF'}</span>
+          </button>
         </div>
       </section>
     </div>
